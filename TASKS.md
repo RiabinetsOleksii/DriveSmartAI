@@ -64,7 +64,8 @@
 - [x] Налаштувати Material UI theme та responsive layout.
 - [x] Реалізувати upload flow і client-side validation для JPEG/PNG до 5 МБ.
 - [x] Реалізувати сторінку розпізнавання з preview, loading/error/success states і top-3.
-- [ ] Реалізувати catalog, tests, history, progress і comparison pages.
+- [x] Реалізувати каталог 43 класів, деталі знака та гостьовий навчальний режим із локальною статистикою.
+- [ ] Реалізувати серверні history, progress і comparison pages.
 - [ ] Додати auth flow і стани loading/error/empty.
 - [x] Додати реєстрацію, login, auth context, logout і захищені profile/history маршрути.
 - [ ] Додати manifest, service worker та installability checks.
@@ -76,6 +77,7 @@
 - [x] Перевірити помилки великих/невалідних файлів у Frontend.
 - [ ] Перевірити ізоляцію історії та прогресу різних користувачів.
 - [ ] Перевірити доступність клавіатурою та mobile layout.
+- [x] Додати тести mapping, каталогу, генерації/оцінювання тесту, localStorage та нових маршрутів.
 - [ ] Додати performance smoke test для inference.
 - [ ] Оновити документацію фактичними результатами без вигадування метрик.
 

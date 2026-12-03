@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --experimental-strip-types --test src/recognitionValidation.test.ts src/api/prediction.test.ts",
+    "test": "node --experimental-strip-types --test src/recognitionValidation.test.ts src/api/prediction.test.ts src/signCatalog.test.ts src/learning.test.ts src/featureRoutes.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

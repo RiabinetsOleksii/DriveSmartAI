@@ -26,13 +26,16 @@ import RecognitionPage from './RecognitionPage'
 import { useAuth } from './AuthContext'
 import { LoginPage, RegisterPage } from './AuthPages'
 import { HistoryPageView, ProfilePage } from './ProfileHistoryPages'
+import { CatalogPage, SignDetailPage } from './CatalogPages'
+import { TrainingPage } from './TrainingPage'
+import { CATALOG_ROUTE, SIGN_DETAIL_ROUTE, TRAINING_ROUTE } from './featureRoutes'
 import './App.css'
 
 const navigation = [
   { label: 'Головна', path: '/' },
   { label: 'Розпізнавання', path: '/recognition' },
-  { label: 'Каталог', path: '/catalog' },
-  { label: 'Тести', path: '/tests' },
+  { label: 'Каталог знаків', path: CATALOG_ROUTE },
+  { label: 'Тренування', path: TRAINING_ROUTE },
   { label: 'Історія', path: '/history' },
 ]
 
@@ -119,8 +122,9 @@ function AppLayout() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/recognition" element={<RecognitionPage />} />
-          <Route path="/catalog" element={<PlaceholderPage title="Каталог знаків" description="Тут з’явиться довідник із 43 класів дорожніх знаків." />} />
-          <Route path="/tests" element={<PlaceholderPage title="Навчальні тести" description="Тут з’являться інтерактивні тести для перевірки знань дорожніх знаків." />} />
+          <Route path={CATALOG_ROUTE} element={<CatalogPage />} />
+          <Route path={SIGN_DETAIL_ROUTE} element={<SignDetailPage />} />
+          <Route path={TRAINING_ROUTE} element={<TrainingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/history" element={<ProtectedRoute><HistoryPageView /></ProtectedRoute>} />
