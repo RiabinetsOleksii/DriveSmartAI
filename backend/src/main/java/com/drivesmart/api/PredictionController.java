@@ -1,11 +1,14 @@
 package com.drivesmart.api;
 
+import com.drivesmart.history.HistoryService;
+import com.drivesmart.security.UserPrincipal;
 import com.drivesmart.service.PredictionService;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import java.io.IOException;
 
@@ -14,13 +17,18 @@ public class PredictionController {
     private static final long MAX_FILE_SIZE = 5L * 1024L * 1024L;
 
     private final PredictionService predictionService;
+    private final HistoryService historyService;
 
-    public PredictionController(PredictionService predictionService) {
+    public PredictionController(PredictionService predictionService, HistoryService historyService) {
         this.predictionService = predictionService;
+        this.historyService = historyService;
     }
 
     @PostMapping(value = "/api/predict", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public PredictionResponse predict(@RequestParam("file") MultipartFile file) throws IOException {
+    public PredictionResponse predict(
+            @RequestParam("file") MultipartFile file,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) throws IOException {
         if (file.isEmpty()) {
             throw new IllegalArgumentException("Uploaded file is empty");
         }
@@ -31,7 +39,20 @@ public class PredictionController {
         if (!isPngOrJpeg(bytes)) {
             throw new IllegalArgumentException("Only PNG and JPEG images are supported");
         }
-        return predictionService.predict(bytes);
+        PredictionResponse prediction = predictionService.predict(bytes);
+        if (principal == null) {
+            return prediction;
+        }
+        HistoryService.HistorySaveResult saveResult =
+                historyService.save(principal, prediction, file.getOriginalFilename());
+        return new PredictionResponse(
+                prediction.classId(),
+                prediction.label(),
+                prediction.confidence(),
+                prediction.topPredictions(),
+                saveResult.saved(),
+                saveResult.error()
+        );
     }
 
     private boolean isPngOrJpeg(byte[] bytes) {

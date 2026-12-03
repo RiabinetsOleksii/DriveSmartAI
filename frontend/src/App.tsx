@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { BrowserRouter, Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
+import { useEffect, useState, type ReactNode } from 'react'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import {
   Alert,
   AppBar,
@@ -23,6 +23,9 @@ import {
 import { ThemeProvider, createTheme } from '@mui/material/styles'
 import { getHealthStatus } from './api/health'
 import RecognitionPage from './RecognitionPage'
+import { useAuth } from './AuthContext'
+import { LoginPage, RegisterPage } from './AuthPages'
+import { HistoryPageView, ProfilePage } from './ProfileHistoryPages'
 import './App.css'
 
 const navigation = [
@@ -60,6 +63,7 @@ function App() {
 
 function AppLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const { user, logout, loading } = useAuth()
 
   return (
     <Box sx={{ minHeight: '100vh' }}>
@@ -72,6 +76,17 @@ function AppLayout() {
           </Button>
           <Box component="nav" sx={{ display: { xs: 'none', md: 'flex' }, gap: 1 }}>
             {navigation.map((item) => <NavigationLink key={item.path} {...item} />)}
+            {!loading && (user ? (
+              <>
+                <NavigationLink label="Профіль" path="/profile" />
+                <Button color="inherit" onClick={logout} sx={{ textTransform: 'none' }}>Вийти</Button>
+              </>
+            ) : (
+              <>
+                <NavigationLink label="Вхід" path="/login" />
+                <Button component={Link} to="/register" variant="outlined" sx={{ textTransform: 'none' }}>Реєстрація</Button>
+              </>
+            ))}
           </Box>
           <IconButton aria-label="Відкрити меню" onClick={() => setDrawerOpen(true)} sx={{ display: { md: 'none' } }}>
             <Typography sx={{ fontSize: '1.4rem' }}>☰</Typography>
@@ -87,6 +102,17 @@ function AppLayout() {
               </ListItemButton>
             </ListItem>
           ))}
+          {!loading && (user ? (
+            <>
+              <ListItem disablePadding><ListItemButton component={NavLink} to="/profile" onClick={() => setDrawerOpen(false)}><ListItemText primary="Мій профіль" /></ListItemButton></ListItem>
+              <ListItem disablePadding><ListItemButton onClick={() => { logout(); setDrawerOpen(false) }}><ListItemText primary="Вийти" /></ListItemButton></ListItem>
+            </>
+          ) : (
+            <>
+              <ListItem disablePadding><ListItemButton component={NavLink} to="/login" onClick={() => setDrawerOpen(false)}><ListItemText primary="Вхід" /></ListItemButton></ListItem>
+              <ListItem disablePadding><ListItemButton component={NavLink} to="/register" onClick={() => setDrawerOpen(false)}><ListItemText primary="Реєстрація" /></ListItemButton></ListItem>
+            </>
+          ))}
         </List>
       </Drawer>
       <Box component="main">
@@ -95,7 +121,10 @@ function AppLayout() {
           <Route path="/recognition" element={<RecognitionPage />} />
           <Route path="/catalog" element={<PlaceholderPage title="Каталог знаків" description="Тут з’явиться довідник із 43 класів дорожніх знаків." />} />
           <Route path="/tests" element={<PlaceholderPage title="Навчальні тести" description="Тут з’являться інтерактивні тести для перевірки знань дорожніх знаків." />} />
-          <Route path="/history" element={<PlaceholderPage title="Історія розпізнавань" description="Історія стане доступною після підключення авторизації та backend API." />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/history" element={<ProtectedRoute><HistoryPageView /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="*" element={<PlaceholderPage title="Сторінку не знайдено" description="Перевірте адресу або поверніться на головну." />} />
         </Routes>
       </Box>
@@ -117,6 +146,12 @@ function NavigationLink({ label, path }: { label: string; path: string }) {
       {label}
     </Button>
   )
+}
+
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth()
+  if (loading) return <Container sx={{ py: 8, textAlign: 'center' }}><CircularProgress /></Container>
+  return user ? children : <Navigate to="/login" replace />
 }
 
 function HomePage() {

@@ -57,7 +57,8 @@ YOLO, відео та детекція кількох знаків не вход
 Реалізовано мінімальний Spring Boot backend із `GET /api/health`, React + TypeScript frontend skeleton із health API integration та ML-модуль підготовки і навчання GTSRB.
 
 Для фінального checkpoint Custom CNN додано ONNX-експорт, ONNX Runtime parity-перевірку
-CPU та JSON metadata для майбутнього Java inference. Backend і Frontend у цей етап не змінювалися.
+CPU та JSON metadata та Java inference. Також реалізовано реєстрацію, BCrypt-паролі,
+JWT авторизацію та персональну історію розпізнавань у MySQL.
 
 ## Документація
 
@@ -130,6 +131,75 @@ Frontend доступний на `http://localhost:5173`. Vite проксує з
 
 Підтримуються лише JPEG і PNG розміром до 5 МБ включно. Модель призначена для
 класифікації одного дорожнього знака на зображенні.
+
+## MySQL і JWT
+
+Backend не запускається для production-подібного режиму без `DRIVESMART_JWT_SECRET`
+(мінімум 32 байти). Секрет і пароль БД задаються лише через environment variables.
+JWT зберігається у `sessionStorage` frontend; це навчальний MVP, а не production-ready
+рішення: XSS може викрасти токен. Для production потрібне безпечніше розміщення токена
+та додаткові захисти.
+
+### Варіант 1: Docker Compose
+
+Docker необов'язковий для репозиторію, але зручно для локальної перевірки:
+
+```powershell
+Set-Location C:\Projects\DriveSmartAI
+docker compose up -d mysql
+```
+
+Запуск Backend із секретами у поточній PowerShell-сесії:
+
+```powershell
+$env:DRIVESMART_DB_PASSWORD = "drivesmart-local"
+$env:DRIVESMART_JWT_SECRET = "local-development-secret-at-least-32-characters"
+$env:DRIVESMART_JWT_EXPIRATION_MS = "86400000"
+Set-Location C:\Projects\DriveSmartAI\backend
+.\mvnw.cmd spring-boot:run
+```
+
+Flyway автоматично створює таблиці `users` та `prediction_history` при старті.
+
+### Варіант 2: локальний MySQL 8.x без Docker
+
+Створіть базу і користувача в MySQL Workbench або `mysql` CLI:
+
+```sql
+CREATE DATABASE drivesmart CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'drivesmart'@'localhost' IDENTIFIED BY 'replace-with-local-password';
+GRANT ALL PRIVILEGES ON drivesmart.* TO 'drivesmart'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+Потім задайте змінні у PowerShell і запустіть Backend:
+
+```powershell
+$env:DRIVESMART_DB_URL = "jdbc:mysql://localhost:3306/drivesmart?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+$env:DRIVESMART_DB_USERNAME = "drivesmart"
+$env:DRIVESMART_DB_PASSWORD = "replace-with-local-password"
+$env:DRIVESMART_JWT_SECRET = "local-development-secret-at-least-32-characters"
+$env:DRIVESMART_JWT_EXPIRATION_MS = "86400000"
+Set-Location C:\Projects\DriveSmartAI\backend
+.\mvnw.cmd spring-boot:run
+```
+
+## REST API авторизації та історії
+
+| Метод | Endpoint | Доступ |
+|---|---|---|
+| POST | `/api/auth/register` | Guest |
+| POST | `/api/auth/login` | Guest |
+| GET | `/api/auth/me` | JWT |
+| POST | `/api/predict` | Guest або JWT |
+| GET | `/api/history?page=0&size=20` | Власник JWT |
+| GET | `/api/history/profile` | Власник JWT |
+| DELETE | `/api/history/{id}` | Власник JWT |
+
+Після успішного розпізнавання авторизований користувач отримує поля `historySaved`
+та `historySaveError`. Гість завжди отримує стандартний контракт прогнозу й не може
+передати або вибрати інший `userId`: користувач визначається лише через Spring Security
+Context.
 
 ## Перевірка всієї системи
 

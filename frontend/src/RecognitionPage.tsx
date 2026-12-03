@@ -14,6 +14,8 @@ import {
 import type { PredictionResponse } from './api/prediction'
 import { predictSign } from './api/prediction'
 import { formatFileSize, validateImageFile } from './recognitionValidation'
+import { useAuth } from './AuthContext'
+import { Link as RouterLink } from 'react-router-dom'
 
 function confidencePercent(confidence: number): string {
   const percent = confidence <= 1 ? confidence * 100 : confidence
@@ -21,6 +23,7 @@ function confidencePercent(confidence: number): string {
 }
 
 export default function RecognitionPage() {
+  const { user } = useAuth()
   const [file, setFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [dragActive, setDragActive] = useState(false)
@@ -234,6 +237,17 @@ export default function RecognitionPage() {
 
             {result && !loading && (
               <Stack spacing={3}>
+                {user && result.historySaved && (
+                  <Alert severity="success">Результат збережено в вашій історії.</Alert>
+                )}
+                {user && !result.historySaved && (
+                  <Alert severity="warning">{result.historySaveError ?? 'Результат не вдалося зберегти в історії.'}</Alert>
+                )}
+                {!user && (
+                  <Alert severity="info">
+                    Бажаєте зберігати розпізнавання? <RouterLink to="/register" style={{ fontWeight: 700 }}>Зареєструйтеся</RouterLink> або <RouterLink to="/login" style={{ fontWeight: 700 }}>увійдіть</RouterLink>.
+                  </Alert>
+                )}
                 <Box>
                   <Typography variant="overline" color="secondary.main" sx={{ fontWeight: 800, letterSpacing: 1.5 }}>
                     Основний результат

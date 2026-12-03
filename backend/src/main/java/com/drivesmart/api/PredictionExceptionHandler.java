@@ -1,6 +1,13 @@
 package com.drivesmart.api;
 
+import com.drivesmart.auth.EmailAlreadyExistsException;
+import com.drivesmart.history.HistoryNotFoundException;
 import com.drivesmart.inference.InferenceUnavailableException;
+import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -12,6 +19,41 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class PredictionExceptionHandler {
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ResponseEntity<Map<String, Object>> conflict(EmailAlreadyExistsException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "error", "EMAIL_ALREADY_EXISTS",
+                "message", exception.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<Map<String, Object>> unauthorized(BadCredentialsException exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                "error", "INVALID_CREDENTIALS",
+                "message", "Invalid email or password"
+        ));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> validation(MethodArgumentNotValidException exception) {
+        String message = exception.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(FieldError::getDefaultMessage)
+                .orElse("Invalid request");
+        return ResponseEntity.badRequest().body(Map.of(
+                "error", "VALIDATION_ERROR",
+                "message", message
+        ));
+    }
+
+    @ExceptionHandler(HistoryNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> historyNotFound(HistoryNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
+                "error", "HISTORY_ENTRY_NOT_FOUND",
+                "message", "History entry not found"
+        ));
+    }
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> badRequest(IllegalArgumentException exception) {
         return ResponseEntity.badRequest().body(Map.of(

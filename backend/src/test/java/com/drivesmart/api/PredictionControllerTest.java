@@ -1,10 +1,14 @@
 package com.drivesmart.api;
 
+import com.drivesmart.history.HistoryService;
+import com.drivesmart.security.JwtService;
+import com.drivesmart.security.UserDetailsServiceImpl;
 import com.drivesmart.inference.InferenceUnavailableException;
 import com.drivesmart.service.PredictionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -21,12 +25,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(PredictionController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class PredictionControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
     private PredictionService predictionService;
+
+    @MockitoBean
+    private HistoryService historyService;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private UserDetailsServiceImpl userDetailsService;
 
     @Test
     void predictReturnsTopPrediction() throws Exception {

@@ -36,8 +36,8 @@ Java 21 LTS + Spring Boot + Maven (поточна конфігурація `back
 - **Application layer:** use cases розпізнавання, каталогу, тестів, історії та порівняння.
 - **Inference adapter:** preprocessing, ONNX Runtime Java session, output mapping, top-k.
 - **Model registry:** конфігурація активних моделей, версій і preprocessing contract.
-- **Security:** Google OAuth 2.0, session/token policy, authorization rules.
-- **Persistence:** JPA/repositories для користувачів, результатів, тестів і прогресу.
+- **Security:** Spring Security, BCrypt, JWT stateless authentication та authorization rules.
+- **Persistence:** JPA/Repositories для користувачів, результатів, тестів і прогресу.
 - **Infrastructure:** MySQL, migrations, logging, configuration profiles.
 
 Рекомендована внутрішня структура: `controller -> service/use case -> repository/adapter`; controller не містить ML або SQL-логіки.

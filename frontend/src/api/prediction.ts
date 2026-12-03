@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { apiClient } from './client.ts'
 
 export interface PredictionItem {
   classId: number
@@ -8,6 +9,8 @@ export interface PredictionItem {
 
 export interface PredictionResponse extends PredictionItem {
   topPredictions: PredictionItem[]
+  historySaved?: boolean
+  historySaveError?: string | null
 }
 
 export interface PredictionApiError {
@@ -30,6 +33,8 @@ export function isPredictionResponse(value: unknown): value is PredictionRespons
   return isPredictionItem(response)
     && Array.isArray(response.topPredictions)
     && response.topPredictions.every(isPredictionItem)
+  && (response.historySaved === undefined || typeof response.historySaved === 'boolean')
+  && (response.historySaveError === undefined || response.historySaveError === null || typeof response.historySaveError === 'string')
 }
 
 export async function predictSign(file: File): Promise<PredictionResponse> {
@@ -37,7 +42,7 @@ export async function predictSign(file: File): Promise<PredictionResponse> {
   formData.append('file', file)
 
   try {
-    const response = await axios.post<unknown>('/api/predict', formData)
+    const response = await apiClient.post<unknown>('/predict', formData)
     if (!isPredictionResponse(response.data)) {
       throw {
         status: response.status,

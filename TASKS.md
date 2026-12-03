@@ -54,6 +54,9 @@
 - [ ] Додати Google OAuth 2.0 та authorization rules.
 - [ ] Додати MySQL schema/migrations та repository tests.
 - [ ] Додати unit, integration і API contract tests.
+- [x] Додати MySQL/JPA/Flyway schema для users і prediction_history.
+- [x] Додати Spring Security, BCrypt і JWT register/login/me.
+- [x] Додати персональну історію та ізоляцію записів за поточним JWT.
 
 ## Етап 6. Frontend/PWA
 
@@ -63,6 +66,7 @@
 - [x] Реалізувати сторінку розпізнавання з preview, loading/error/success states і top-3.
 - [ ] Реалізувати catalog, tests, history, progress і comparison pages.
 - [ ] Додати auth flow і стани loading/error/empty.
+- [x] Додати реєстрацію, login, auth context, logout і захищені profile/history маршрути.
 - [ ] Додати manifest, service worker та installability checks.
 - [-] Додати component та integration tests для розпізнавання.
 
