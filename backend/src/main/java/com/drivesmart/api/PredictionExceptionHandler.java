@@ -1,6 +1,11 @@
 package com.drivesmart.api;
 
 import com.drivesmart.auth.EmailAlreadyExistsException;
+import com.drivesmart.auth.GoogleAccountConflictException;
+import com.drivesmart.auth.GoogleAuthNotConfiguredException;
+import com.drivesmart.auth.GoogleEmailMismatchException;
+import com.drivesmart.auth.GoogleVerificationUnavailableException;
+import com.drivesmart.auth.InvalidGoogleCredentialException;
 import com.drivesmart.history.HistoryNotFoundException;
 import com.drivesmart.inference.InferenceUnavailableException;
 import org.springframework.dao.DataAccessException;
@@ -32,6 +37,46 @@ public class PredictionExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                 "error", "INVALID_CREDENTIALS",
                 "message", "Invalid email or password"
+        ));
+    }
+
+    @ExceptionHandler(InvalidGoogleCredentialException.class)
+    public ResponseEntity<Map<String, Object>> invalidGoogleCredential(InvalidGoogleCredentialException exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
+                "error", "INVALID_GOOGLE_CREDENTIAL",
+                "message", "Google credential is invalid or expired"
+        ));
+    }
+
+    @ExceptionHandler(GoogleAccountConflictException.class)
+    public ResponseEntity<Map<String, Object>> googleAccountConflict(GoogleAccountConflictException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+                "error", "GOOGLE_ACCOUNT_CONFLICT",
+                "message", exception.getMessage()
+        ));
+    }
+
+    @ExceptionHandler(GoogleEmailMismatchException.class)
+    public ResponseEntity<Map<String, Object>> googleEmailMismatch(GoogleEmailMismatchException exception) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
+                "error", "GOOGLE_EMAIL_MISMATCH",
+                "message", "The verified Google email must match the signed-in account"
+        ));
+    }
+
+    @ExceptionHandler(GoogleAuthNotConfiguredException.class)
+    public ResponseEntity<Map<String, Object>> googleAuthNotConfigured(GoogleAuthNotConfiguredException exception) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+                "error", "GOOGLE_AUTH_NOT_CONFIGURED",
+                "message", "Google sign-in is not configured"
+        ));
+    }
+
+    @ExceptionHandler(GoogleVerificationUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> googleVerificationUnavailable(GoogleVerificationUnavailableException exception) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+                "error", "GOOGLE_VERIFICATION_UNAVAILABLE",
+                "message", "Google identity verification is temporarily unavailable"
         ));
     }
 

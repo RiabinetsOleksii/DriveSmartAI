@@ -3,6 +3,7 @@ import { Alert, Box, Button, Container, Card, CardContent, Link, Stack, TextFiel
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { loginUser, registerUser } from './api/auth'
 import { useAuth } from './AuthContext'
+import { GoogleSignInButton } from './GoogleSignInButton'
 
 function getApiError(error: unknown): string {
   if (error && typeof error === 'object' && 'response' in error) {
@@ -14,7 +15,7 @@ function getApiError(error: unknown): string {
 
 export function LoginPage() {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const { login, loginWithGoogle } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -35,6 +36,11 @@ export function LoginPage() {
     }
   }
 
+  const submitGoogle = async (credential: string) => {
+    await loginWithGoogle(credential)
+    navigate('/recognition')
+  }
+
   return (
     <Container maxWidth="sm" sx={{ py: { xs: 5, md: 9 } }}>
       <Card variant="outlined"><CardContent sx={{ p: { xs: 3, md: 5 } }}>
@@ -48,6 +54,10 @@ export function LoginPage() {
             <Typography sx={{ textAlign: 'center' }}>Немає акаунта? <Link component={RouterLink} to="/register">Зареєструватися</Link></Typography>
           </Stack>
         </Box>
+        <Stack spacing={2} sx={{ mt: 3 }}>
+          <Typography color="text.secondary" align="center">Або продовжте через</Typography>
+          <GoogleSignInButton onCredential={submitGoogle} />
+        </Stack>
       </CardContent></Card>
     </Container>
   )
@@ -55,7 +65,7 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const { login, loginWithGoogle } = useAuth()
   const [email, setEmail] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [password, setPassword] = useState('')
@@ -80,6 +90,11 @@ export function RegisterPage() {
     }
   }
 
+  const submitGoogle = async (credential: string) => {
+    await loginWithGoogle(credential)
+    navigate('/recognition')
+  }
+
   return (
     <Container maxWidth="sm" sx={{ py: { xs: 5, md: 9 } }}>
       <Card variant="outlined"><CardContent sx={{ p: { xs: 3, md: 5 } }}>
@@ -95,6 +110,10 @@ export function RegisterPage() {
             <Typography sx={{ textAlign: 'center' }}>Вже є акаунт? <Link component={RouterLink} to="/login">Увійти</Link></Typography>
           </Stack>
         </Box>
+        <Stack spacing={2} sx={{ mt: 3 }}>
+          <Typography color="text.secondary" align="center">Або зареєструйтеся через</Typography>
+          <GoogleSignInButton buttonText="continue_with" onCredential={submitGoogle} />
+        </Stack>
       </CardContent></Card>
     </Container>
   )

@@ -51,7 +51,8 @@
 - [ ] Реалізувати ONNX Runtime adapter і model registry.
 - [ ] Реалізувати `POST /api/v1/recognitions` з валідацією.
 - [ ] Реалізувати каталог, history, tests, progress і comparison API.
-- [ ] Додати Google OAuth 2.0 та authorization rules.
+- [x] Додати Google Identity Services ID-token login, серверну перевірку та authorization rules.
+- [x] Додати явне Google account linking для наявного локального профілю.
 - [ ] Додати MySQL schema/migrations та repository tests.
 - [ ] Додати unit, integration і API contract tests.
 - [x] Додати MySQL/JPA/Flyway schema для users і prediction_history.
@@ -66,7 +67,8 @@
 - [x] Реалізувати сторінку розпізнавання з preview, loading/error/success states і top-3.
 - [x] Реалізувати каталог 43 класів, деталі знака та гостьовий навчальний режим із локальною статистикою.
 - [ ] Реалізувати серверні history, progress і comparison pages.
-- [ ] Додати auth flow і стани loading/error/empty.
+- [x] Додати email/password та Google auth flow зі станами loading/error/configuration.
+- [x] Додати Google account linking у профілі через чинний JWT.
 - [x] Додати реєстрацію, login, auth context, logout і захищені profile/history маршрути.
 - [ ] Додати manifest, service worker та installability checks.
 - [-] Додати component та integration tests для розпізнавання.
@@ -78,6 +80,7 @@
 - [ ] Перевірити ізоляцію історії та прогресу різних користувачів.
 - [ ] Перевірити доступність клавіатурою та mobile layout.
 - [x] Додати тести mapping, каталогу, генерації/оцінювання тесту, localStorage та нових маршрутів.
+- [x] Додати backend/frontend тести Google verifier, login, account linking і session API contracts.
 - [ ] Додати performance smoke test для inference.
 - [ ] Оновити документацію фактичними результатами без вигадування метрик.
 

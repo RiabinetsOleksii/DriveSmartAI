@@ -14,8 +14,11 @@ public class User {
     @Column(nullable = false, unique = true, length = 254)
     private String email;
 
-    @Column(name = "password_hash", nullable = false, length = 100)
+    @Column(name = "password_hash", length = 100)
     private String passwordHash;
+
+    @Column(name = "google_sub", unique = true, length = 255)
+    private String googleSub;
 
     @Column(name = "display_name", nullable = false, length = 100)
     private String displayName;
@@ -31,9 +34,17 @@ public class User {
         this.displayName = displayName;
     }
 
+    public User(String email, String passwordHash, String displayName, String googleSub) {
+        this(email, passwordHash, displayName);
+        this.googleSub = googleSub;
+    }
+
     public Long getId() { return id; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
+    public String getGoogleSub() { return googleSub; }
     public String getDisplayName() { return displayName; }
     public Instant getCreatedAt() { return createdAt; }
+
+    public void setGoogleSub(String googleSub) { this.googleSub = googleSub; }
 }

@@ -24,6 +24,19 @@ public class AuthController {
         return authService.login(request);
     }
 
+    @PostMapping("/google")
+    public AuthResponse google(@Valid @RequestBody GoogleAuthRequest request) {
+        return authService.loginWithGoogle(request);
+    }
+
+    @PostMapping("/google/link")
+    public UserResponse linkGoogle(
+            @Valid @RequestBody GoogleAuthRequest request,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return authService.linkGoogle(request, principal.user());
+    }
+
     @GetMapping("/me")
     public UserResponse me(@AuthenticationPrincipal UserPrincipal principal) {
         return UserResponse.from(principal.user());

@@ -1,5 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { getCurrentUser, type AuthUser } from './api/auth'
+import {
+  exchangeGoogleCredential,
+  getCurrentUser,
+  linkGoogleAccount,
+  type AuthUser,
+} from './api/auth'
 import { TOKEN_KEY } from './api/client'
 
 interface AuthContextValue {
@@ -7,6 +12,8 @@ interface AuthContextValue {
   token: string | null
   loading: boolean
   login: (token: string, user: AuthUser) => void
+  loginWithGoogle: (credential: string) => Promise<void>
+  linkGoogle: (credential: string) => Promise<void>
   logout: () => void
 }
 
@@ -69,6 +76,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionStorage.setItem(TOKEN_KEY, newToken)
       setToken(newToken)
       setUser(newUser)
+    },
+    loginWithGoogle: async (credential) => {
+      const result = await exchangeGoogleCredential(credential)
+      sessionStorage.setItem(TOKEN_KEY, result.accessToken)
+      setToken(result.accessToken)
+      setUser(result.user)
+    },
+    linkGoogle: async (credential) => {
+      const updatedUser = await linkGoogleAccount(credential)
+      setUser(updatedUser)
     },
     logout: () => {
       sessionStorage.removeItem(TOKEN_KEY)

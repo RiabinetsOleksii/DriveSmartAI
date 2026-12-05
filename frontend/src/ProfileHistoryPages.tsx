@@ -3,12 +3,14 @@ import { Alert, Box, Button, Card, CardContent, CircularProgress, Container, Pag
 import { deleteHistory, getHistory, getProfile, type HistoryItem, type HistoryPage } from './api/history'
 import type { UserProfile } from './api/auth'
 import { useAuth } from './AuthContext'
+import { GoogleSignInButton } from './GoogleSignInButton'
 
 export function ProfilePage() {
-  const { user, logout } = useAuth()
+  const { user, logout, linkGoogle } = useAuth()
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [googleLinked, setGoogleLinked] = useState(false)
 
   useEffect(() => {
     getProfile().then(setProfile).catch(() => setError('Не вдалося завантажити профіль.')).finally(() => setLoading(false))
@@ -17,6 +19,11 @@ export function ProfilePage() {
   if (loading) return <Container sx={{ py: 8, textAlign: 'center' }}><CircularProgress /></Container>
   if (error) return <Container sx={{ py: 6 }}><Alert severity="error">{error}</Alert></Container>
   if (!profile) return null
+
+  const submitGoogleLink = async (credential: string) => {
+    await linkGoogle(credential)
+    setGoogleLinked(true)
+  }
 
   return (
     <Container maxWidth="sm" sx={{ py: { xs: 5, md: 9 } }}>
@@ -30,6 +37,20 @@ export function ProfilePage() {
           <Button variant="outlined" color="error" onClick={logout}>Вийти</Button>
         </Stack>
         {user && <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>Активна сесія: {user.email}</Typography>}
+        <Box sx={{ mt: 4, pt: 3, borderTop: '1px solid', borderColor: 'divider' }}>
+          <Typography variant="h6" sx={{ mb: 2 }}>Підключені способи входу</Typography>
+          <Stack spacing={1}>
+            {user?.passwordLoginEnabled && <Typography>Email і пароль</Typography>}
+            {user?.googleConnected && <Typography>Google</Typography>}
+            {!user?.googleConnected && (
+              <>
+                <Typography color="text.secondary">Щоб підключити Google до цього профілю, підтвердьте той самий email у Google.</Typography>
+                <GoogleSignInButton buttonText="continue_with" onCredential={submitGoogleLink} />
+              </>
+            )}
+            {googleLinked && <Alert severity="success">Google підключено до профілю.</Alert>}
+          </Stack>
+        </Box>
       </CardContent></Card>
     </Container>
   )

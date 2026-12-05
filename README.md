@@ -208,6 +208,8 @@ Set-Location C:\Projects\DriveSmartAI\backend
 |---|---|---|
 | POST | `/api/auth/register` | Guest |
 | POST | `/api/auth/login` | Guest |
+| POST | `/api/auth/google` | Guest; verified Google ID Token |
+| POST | `/api/auth/google/link` | Current JWT; verified Google ID Token |
 | GET | `/api/auth/me` | JWT |
 | POST | `/api/predict` | Guest або JWT |
 | GET | `/api/history?page=0&size=20` | Власник JWT |
@@ -218,6 +220,73 @@ Set-Location C:\Projects\DriveSmartAI\backend
 та `historySaveError`. Гість завжди отримує стандартний контракт прогнозу й не може
 передати або вибрати інший `userId`: користувач визначається лише через Spring Security
 Context.
+
+### Google Sign-In та підключення акаунта
+
+Frontend використовує офіційний [Google Identity Services button](https://developers.google.com/identity/gsi/web/guides/display-button)
+у callback flow. Він надсилає короткоживучий Google ID Token у тілі
+`POST /api/auth/google`; backend перевіряє підпис, `aud`, `iss`, `exp`, непорожній
+`sub` та `email_verified=true` через Google `GoogleIdTokenVerifier`, після чого
+видає окремий JWT DriveSmartAI. Google ID Token не зберігається у браузері й не
+передається в URL. Власник Google identity визначається за стабільним `sub`.
+
+Якщо підтверджений Google email уже належить локальному акаунту, автоматичного
+об'єднання немає. Спочатку увійдіть через email і пароль, а потім на `/profile`
+підключіть Google: endpoint вимагає чинний JWT і точний збіг підтверджених email.
+Зв'язок має унікальний DB constraint; локальний пароль та історія користувача
+зберігаються. Відповідь `/api/auth/me` показує лише `passwordLoginEnabled` і
+`googleConnected`, ніколи не Google `sub`.
+
+Потрібні два значення з одного Google OAuth Web Client:
+
+- Backend: `DRIVESMART_GOOGLE_CLIENT_ID` у середовищі Spring Boot.
+- Frontend: `VITE_GOOGLE_CLIENT_ID` у `frontend/.env` перед запуском Vite.
+
+Їхні порожні зразки є у кореневому `.env.example` та
+[`frontend/.env.example`](./frontend/.env.example). Client ID є публічним
+ідентифікатором клієнта, а не секретом. Google Client Secret для цього GIS
+ID-token flow не потрібен; не додавайте його. За відсутності Client ID backend
+продовжує підтримувати локальну авторизацію, API Google-входу повертає
+`503 GOOGLE_AUTH_NOT_CONFIGURED`, а Frontend показує стан «Google-вхід не
+налаштовано» замість несправжньої кнопки.
+
+Налаштування Google Cloud Console:
+
+1. Створіть/виберіть проєкт на [Google Cloud Console](https://console.cloud.google.com/).
+2. Налаштуйте Google Auth Platform, назву DriveSmartAI та Audience; у режимі
+   Testing додайте тестові Google-акаунти.
+3. Створіть OAuth Client ID типу **Web application**.
+4. Додайте Authorized JavaScript origins `http://localhost:5173` та, якщо
+   розробник відкриває сайт за цією адресою, `http://127.0.0.1:5173`.
+   Для deployment додайте точний HTTPS origin сайту.
+5. Не додавайте redirect URI: застосунок використовує GIS JavaScript callback,
+   а не redirect flow.
+6. Скопіюйте Client ID у відповідні environment variables, перезапустіть
+   backend і frontend. Не зберігайте значення локального `.env` у Git.
+
+У локальному PowerShell задайте Backend variable до запуску:
+
+```powershell
+$env:DRIVESMART_GOOGLE_CLIENT_ID = "your-web-client-id.apps.googleusercontent.com"
+```
+
+Для Frontend створіть `frontend/.env` зі значенням:
+
+```dotenv
+VITE_GOOGLE_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+```
+
+Потім перезапустіть `npm run dev`. Flyway V2 додає nullable `google_sub` з
+унікальним індексом і дозволяє NULL у `password_hash`; вже наявна V1 не
+редагується. Тести використовують контрольований verifier і H2, не реальний
+Google акаунт чи production MySQL.
+
+Це не завершений production security audit. Google зазначає, що
+`email_verified=true` не завжди доводить поточний контроль сторонньої поштової
+скриньки, якщо це не Gmail або Workspace account з `hd`; застосунок не виконує
+автоматичне прив'язування до наявних акаунтів. Production вимагає HTTPS,
+належного consent-screen налаштування, коректного origin, rate limiting та
+окремого security review.
 
 ## Перевірка всієї системи
 

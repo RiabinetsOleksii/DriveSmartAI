@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -26,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@TestPropertySource(properties = "drivesmart.google-client-id=")
 class AuthIntegrationTest {
     @Autowired MockMvc mockMvc;
     @Autowired UserRepository userRepository;
@@ -94,6 +96,24 @@ class AuthIntegrationTest {
         mockMvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/history").header("Authorization", "Bearer invalid.token"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void googleEndpointReportsMissingConfigurationWithoutBreakingLocalAuth() throws Exception {
+        mockMvc.perform(post("/api/auth/google")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"credential":"google-id-token"}
+                                """))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.error").value("GOOGLE_AUTH_NOT_CONFIGURED"));
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"local@example.com","password":"password123","displayName":"Local"}
+                                """))
+                .andExpect(status().isOk());
     }
 
     @Test

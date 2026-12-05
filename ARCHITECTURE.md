@@ -36,7 +36,7 @@ Java 21 LTS + Spring Boot + Maven (поточна конфігурація `back
 - **Application layer:** use cases розпізнавання, каталогу, тестів, історії та порівняння.
 - **Inference adapter:** preprocessing, ONNX Runtime Java session, output mapping, top-k.
 - **Model registry:** конфігурація активних моделей, версій і preprocessing contract.
-- **Security:** Spring Security, BCrypt, JWT stateless authentication та authorization rules.
+- **Security:** Spring Security, BCrypt, JWT stateless authentication, серверна Google ID Token verification та authorization rules.
 - **Persistence:** JPA/Repositories для користувачів, результатів, тестів і прогресу.
 - **Infrastructure:** MySQL, migrations, logging, configuration profiles.
 
@@ -123,7 +123,7 @@ Response shape:
 
 Поточні сутності MySQL:
 
-- `users` — ідентичність Google та локальні налаштування;
+- `users` — email, display name, nullable password hash і nullable унікальний Google subject;
 - `recognitions` — metadata запиту, модель, час і головний прогноз;
 - `recognition_predictions` — top-k передбачення;
 - `signs` — 43 класи каталогу;
@@ -136,12 +136,43 @@ Response shape:
 
 ## 6. Безпека та межі відповідальності
 
-- Google OAuth credentials надходять тільки через environment/secret manager.
+- GIS Web Client ID надходить через `VITE_GOOGLE_CLIENT_ID` на Frontend і
+  `DRIVESMART_GOOGLE_CLIENT_ID` на Backend; для ID-token callback flow Google
+  Client Secret не потрібен.
+- `POST /api/auth/google` приймає тільки Google credential. Backend перевіряє
+  підпис, audience, issuer і строк дії через `GoogleIdTokenVerifier`, вимагає
+  `sub`, verified email, а потім видає власний DriveSmartAI JWT.
+- `POST /api/auth/google/link` вимагає поточний DriveSmartAI JWT та Google
+  credential з тим самим verified email. Автоматичного зв'язування за email
+  немає; унікальний DB constraint на `google_sub` запобігає дублікатам і
+  конкурентному прив'язуванню.
+- Порожній Google Client ID не блокує запуск backend або локальний email/password
+  login; Google endpoints повертають чіткий стан конфігурації.
 - Backend не довіряє MIME, назві файлу або class ID із клієнта.
 - Користувач має доступ лише до власної історії та прогресу.
+- Google ID Token не записується в логи, URL або browser storage. API-відповідь
+  повертає лише `googleConnected`, без самого Google `sub`.
 - Логи не містять OAuth токенів, cookies, персональних даних і binary image content.
+- Google попереджає, що `email_verified=true` для сторонньої пошти без Workspace
+  `hd` не обов'язково підтверджує її поточне володіння; застосунок не використовує
+  такий збіг для автоматичного зв'язування акаунтів.
 - ONNX-файли проходять перевірку checksum/version перед активацією.
 - CORS, CSRF/session policy, rate limiting і file limits визначаються до production.
+
+### Реалізований auth API
+
+| Метод | Endpoint | Доступ і поведінка |
+|---|---|---|
+| `POST` | `/api/auth/register` | Guest; email/password |
+| `POST` | `/api/auth/login` | Guest; email/password |
+| `POST` | `/api/auth/google` | Guest; Google ID Token → DriveSmartAI JWT |
+| `POST` | `/api/auth/google/link` | JWT; прив'язує Google identity до того самого email |
+| `GET` | `/api/auth/me` | JWT; повертає `passwordLoginEnabled` і `googleConnected` |
+
+Flyway V2 додає nullable `users.google_sub` з unique index і робить
+`users.password_hash` nullable; V1 залишається незмінною. Google-only акаунти
+не можуть пройти password login, а існуючі акаунти зберігають свій user ID та
+історію після явного linking.
 
 ## 7. Версіонування ML-артефактів
 

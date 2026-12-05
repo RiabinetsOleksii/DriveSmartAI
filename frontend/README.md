@@ -28,6 +28,37 @@ Vite проксує `/api` до backend-у, тому запит `POST /api/predi
 Сторінка `/recognition` підтримує перетягування, вибір фото і popередній перегляд.
 Допустимі формати: JPEG і PNG; максимальний розмір: 5 МБ.
 
+## Google Sign-In
+
+Вхід використовує офіційний Google Identity Services JavaScript button і
+одноразово передає callback credential до `POST /api/auth/google`. Backend
+перевіряє Google ID Token і повертає окремий DriveSmartAI JWT; у `sessionStorage`
+зберігається лише JWT застосунку. Credential не пишеться в URL, storage або
+console. Секрет Google Client не потрібен для цього flow.
+
+Скопіюйте [`.env.example`](./.env.example) у `.env` і додайте Web Client ID:
+
+```dotenv
+VITE_GOOGLE_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+```
+
+Якщо змінна відсутня, сторінки `/login` і `/register` показують повідомлення,
+що Google-вхід не налаштовано; email/password форми залишаються доступними.
+Для account linking профіль `/profile` додатково потребує Backend
+`DRIVESMART_GOOGLE_CLIENT_ID`. Налаштуйте однаковий Web Client ID у Frontend і
+Backend, додайте `http://localhost:5173` (та за потреби
+`http://127.0.0.1:5173`) як Authorized JavaScript origins і перезапустіть обидва
+процеси. Redirect URI для callback flow не потрібен.
+
+Зв'язування з наявним email/password профілем не відбувається автоматично.
+Спершу увійдіть звичайним способом; профіль приймає Google credential тільки
+коли його verified email збігається з email сесії. Backend зберігає тільки
+стабільний Google subject та повертає UI-прапорець `googleConnected`.
+
+Тести `npm test` перевіряють API контракт обміну/прив'язування й обробку
+одноразового credential без реального Google акаунта. Реальний Google-вхід
+вимагає Client ID і тестового користувача, дозволеного в Google Auth Platform.
+
 ## Каталог і навчальний режим
 
 - `/catalog` — каталог 43 класів, пошук українською/англійською, категорії, сортування й детальні сторінки `/catalog/:classId`.
