@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   exchangeGoogleCredential,
   getCurrentUser,
@@ -6,18 +6,7 @@ import {
   type AuthUser,
 } from './api/auth'
 import { TOKEN_KEY } from './api/client'
-
-interface AuthContextValue {
-  user: AuthUser | null
-  token: string | null
-  loading: boolean
-  login: (token: string, user: AuthUser) => void
-  loginWithGoogle: (credential: string) => Promise<void>
-  linkGoogle: (credential: string) => Promise<void>
-  logout: () => void
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null)
+import { AuthContext, type AuthContextValue } from './auth-context'
 
 function tokenIsExpired(token: string): boolean {
   try {
@@ -29,18 +18,20 @@ function tokenIsExpired(token: string): boolean {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(() => sessionStorage.getItem(TOKEN_KEY))
+  const [token, setToken] = useState<string | null>(() => {
+    const storedToken = sessionStorage.getItem(TOKEN_KEY)
+    if (storedToken && tokenIsExpired(storedToken)) {
+      sessionStorage.removeItem(TOKEN_KEY)
+      return null
+    }
+    return storedToken
+  })
   const [user, setUser] = useState<AuthUser | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => token !== null)
 
   useEffect(() => {
-    if (!token || tokenIsExpired(token)) {
-      sessionStorage.removeItem(TOKEN_KEY)
-      setToken(null)
-      setUser(null)
-      setLoading(false)
-      return
-    }
+    if (!token) return
+    let active = true
     let expiryTimer: number | undefined
     try {
       const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
@@ -56,14 +47,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // tokenIsExpired already validated the token payload.
     }
     getCurrentUser()
-      .then(setUser)
+      .then((currentUser) => { if (active) setUser(currentUser) })
       .catch(() => {
+        if (!active) return
         sessionStorage.removeItem(TOKEN_KEY)
         setToken(null)
         setUser(null)
       })
-      .finally(() => setLoading(false))
+      .finally(() => { if (active) setLoading(false) })
     return () => {
+      active = false
       if (expiryTimer !== undefined) window.clearTimeout(expiryTimer)
     }
   }, [token])
@@ -95,10 +88,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }), [loading, token, user])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth must be used inside AuthProvider')
-  return context
 }

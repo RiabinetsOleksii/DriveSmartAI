@@ -63,6 +63,11 @@
 
 - [x] Створити React + TypeScript + Vite skeleton.
 - [x] Налаштувати Material UI theme та responsive layout.
+- [x] Додати темну/світлу Midnight Intelligence theme, ThemeToggle та localStorage persistence.
+- [x] Додати єдиний адаптивний header, mobile drawer і footer.
+- [x] Додати redesign головної сторінки з честним демо-прикладом розпізнавання.
+- [x] Додати захищений `/dashboard` на наявних profile/history/local training даних.
+- [x] Додати публічний `/ai-lab` із лише доступними ML-характеристиками.
 - [x] Реалізувати upload flow і client-side validation для JPEG/PNG до 5 МБ.
 - [x] Реалізувати сторінку розпізнавання з preview, loading/error/success states і top-3.
 - [x] Реалізувати каталог 43 класів, деталі знака та гостьовий навчальний режим із локальною статистикою.

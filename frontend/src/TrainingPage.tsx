@@ -18,6 +18,7 @@ import {
 } from '@mui/material'
 import { CATALOG_ROUTE } from './featureRoutes'
 import { SignImage } from './SignImage'
+import { EmptyState, MetricCard, PageIntro, ProductIcon } from './DesignSystem'
 import {
   createQuizQuestions,
   gradeQuiz,
@@ -109,50 +110,56 @@ export function TrainingPage() {
   }
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 4, md: 7 } }}>
-      <Stack spacing={1} sx={{ mb: 4 }}>
-        <Typography variant="overline" color="secondary.main" sx={{ fontWeight: 800 }}>НАВЧАЛЬНИЙ РЕЖИМ</Typography>
-        <Typography variant="h2" sx={{ fontSize: { xs: '2rem', md: '3rem' } }}>Тренування знань</Typography>
-        <Typography color="text.secondary">
-          Перевірте, чи впізнаєте значення класів знаків GTSRB. Відповідайте самостійно, а після кожного вибору побачите пояснення.
-        </Typography>
-      </Stack>
+    <Container maxWidth="lg" sx={{ py: { xs: 3.5, md: 6 }, px: { xs: 2, sm: 3 } }}>
+      <PageIntro
+        eyebrow="ТРЕНУВАННЯ"
+        title="Перевірте знання знаків"
+        description="Короткі тести за класами GTSRB із поясненням після кожної відповіді. Спроби зберігаються локально на цьому пристрої."
+      />
 
       {(storageError || persistenceError) && (
         <Alert severity="warning" sx={{ mb: 2 }}>{storageError ?? persistenceError}</Alert>
       )}
-      <Alert severity="info" sx={{ mb: 3 }}>
-        Історія тренувань зберігається локально на цьому пристрої, не в MySQL-акаунті.
-      </Alert>
 
       {view === 'start' && (
-        <Stack spacing={3}>
-          <Card variant="outlined">
-            <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-              <Typography variant="h5" sx={{ mb: 1 }}>Підготуйтеся до тесту</Typography>
-              <Typography color="text.secondary" sx={{ mb: 3 }}>
-                Оберіть кількість запитань. У межах однієї спроби знаки не повторюються, а варіанти відповідей перемішуються.
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.15fr) minmax(280px, 0.85fr)' }, gap: 2 }}>
+          <Card variant="outlined" sx={{ background: 'var(--ds-card-gradient)' }}>
+            <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+              <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 2 }}>
+                <Box sx={{ width: 42, height: 42, display: 'grid', placeItems: 'center', borderRadius: 2, color: 'secondary.main', bgcolor: 'var(--ds-accent-soft)' }}>
+                  <ProductIcon name="training" />
+                </Box>
+                <Box>
+                  <Typography variant="h5">Нова спроба</Typography>
+                  <Typography variant="body2" color="text.secondary">Оберіть довжину тесту</Typography>
+                </Box>
+              </Stack>
+              <Typography color="text.secondary" sx={{ mb: 2.5, lineHeight: 1.65 }}>
+                У тесті не повторюються знаки, а варіанти відповідей перемішуються. Пояснення з’явиться після кожної перевірки.
               </Typography>
               {focusedSign && (
-                <Chip label={`Перше питання буде про знак: ${focusedSign.nameUk}`} color="secondary" sx={{ mb: 2 }} />
+                <Chip label={`Почнемо зі знака: ${focusedSign.nameUk}`} color="secondary" sx={{ mb: 2 }} />
               )}
-              <Stack direction="row" spacing={1} sx={{ mb: 3 }}>
+              <Stack direction="row" spacing={1} sx={{ mb: 2.5 }}>
                 {[5, 10, 20].map((count) => (
                   <Button
                     key={count}
                     variant={questionCount === count ? 'contained' : 'outlined'}
                     aria-pressed={questionCount === count}
                     onClick={() => setQuestionCount(count)}
+                    sx={{ flex: 1, minHeight: 46 }}
                   >
-                    {count} питань
+                    {count} запитань
                   </Button>
                 ))}
               </Stack>
-              <Button variant="contained" size="large" onClick={startQuiz}>Почати тест</Button>
+              <Button variant="contained" size="large" onClick={startQuiz} endIcon={<ProductIcon name="arrow" />}>
+                Почати тренування
+              </Button>
             </CardContent>
           </Card>
           <Statistics attempts={attempts} statistics={statistics} />
-        </Stack>
+        </Box>
       )}
 
       {view === 'quiz' && currentQuestion && (
@@ -209,79 +216,82 @@ function QuizCard({
 
   return (
     <Card variant="outlined">
-      <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-        <Stack direction="row" sx={{ mb: 1, justifyContent: 'space-between' }}>
-          <Typography color="text.secondary">Питання {questionIndex + 1} із {total}</Typography>
-          <Chip label={`Клас ${question.sign.classId}`} size="small" />
+      <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+        <Stack direction="row" spacing={1} sx={{ mb: 1.5, justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+          <Typography variant="body2" color="text.secondary">Запитання {questionIndex + 1} із {total}</Typography>
+          <Chip label={`Клас ${question.sign.classId}`} size="small" variant="outlined" />
         </Stack>
-        <LinearProgress variant="determinate" value={((questionIndex + 1) / total) * 100} sx={{ mb: 3, height: 8, borderRadius: 4 }} />
-        <Typography variant="h5" sx={{ mb: 1 }}>
+        <LinearProgress variant="determinate" value={((questionIndex + 1) / total) * 100} aria-label={`Прогрес тесту: запитання ${questionIndex + 1} із ${total}`} sx={{ mb: 2.5, height: 7, borderRadius: 4 }} />
+        <Typography variant="h5" sx={{ mb: 2 }}>
           {!imageUnavailable
             ? 'Що означає цей дорожній знак?'
             : `Що означає знак «${question.sign.nameUk}»?`}
         </Typography>
-        {!imageUnavailable && (
-          <Box sx={{ maxWidth: 360, mx: 'auto', mb: 3 }}>
-            <SignImage
-              sign={question.sign}
-              height={300}
-              loading="eager"
-              onUnavailable={() => setUnavailableImagePath(question.sign.imagePath)}
-            />
-          </Box>
-        )}
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
-          Оберіть один варіант відповіді.
-        </Typography>
-        <RadioGroup
-          aria-label="Варіанти відповіді"
-          value={selection ?? ''}
-          onChange={(event) => onSelect(Number(event.target.value))}
-        >
-          {question.options.map((option) => (
-            <Paper
-              key={option.classId}
-              variant="outlined"
-              sx={{
-                mb: 1,
-                borderColor: answered && option.isCorrect ? 'success.main'
-                  : answered && option.classId === selection ? 'error.main'
-                    : 'divider',
-                bgcolor: answered && option.isCorrect ? 'success.50'
-                  : answered && option.classId === selection ? 'error.50'
-                    : 'background.paper',
-              }}
-            >
-              <FormControlLabel
-                value={option.classId}
-                disabled={answered}
-                control={<Radio />}
-                label={option.label}
-                sx={{ m: 0, px: 1.5, py: 0.5, width: '100%' }}
+        <Box sx={{ display: 'grid', gridTemplateColumns: imageUnavailable ? '1fr' : { xs: '1fr', md: 'minmax(220px, 0.82fr) minmax(0, 1.18fr)' }, gap: { xs: 2, md: 3 }, alignItems: 'start' }}>
+          {!imageUnavailable && (
+            <Box sx={{ maxWidth: 360, width: '100%', mx: 'auto' }}>
+              <SignImage
+                sign={question.sign}
+                height={300}
+                loading="eager"
+                onUnavailable={() => setUnavailableImagePath(question.sign.imagePath)}
               />
-            </Paper>
-          ))}
-        </RadioGroup>
-        {answered ? (
-          <Alert severity={correct ? 'success' : 'error'} sx={{ mt: 2 }}>
-            <strong>{correct ? `Правильно: ${question.sign.nameUk}.` : `Неправильно. Правильна відповідь: ${question.sign.nameUk}.`}</strong>
-            {' '}{question.sign.description}
-          </Alert>
-        ) : (
-          <Button
-            variant="contained"
-            disabled={selectedClassId === null}
-            onClick={onConfirm}
-            sx={{ mt: 2 }}
-          >
-            Перевірити відповідь
-          </Button>
-        )}
-        {answered && (
-          <Button variant="contained" onClick={onContinue} sx={{ mt: 2 }}>
-            {questionIndex === total - 1 ? 'Показати результат' : 'Наступне питання'}
-          </Button>
-        )}
+            </Box>
+          )}
+          <Box sx={{ minWidth: 0 }}>
+            <Typography color="text.secondary" sx={{ mb: 1.5 }}>Оберіть один варіант відповіді.</Typography>
+            <RadioGroup
+              aria-label="Варіанти відповіді"
+              value={selection ?? ''}
+              onChange={(event) => onSelect(Number(event.target.value))}
+            >
+              {question.options.map((option) => {
+                const isCorrectOption = answered && option.isCorrect
+                const isIncorrectSelection = answered && option.classId === selection && !option.isCorrect
+                return (
+                  <Paper
+                    key={option.classId}
+                    variant="outlined"
+                    sx={{
+                      mb: 1,
+                      borderColor: isCorrectOption ? 'success.main' : isIncorrectSelection ? 'error.main' : 'divider',
+                      bgcolor: isCorrectOption ? 'var(--ds-accent-soft)' : isIncorrectSelection ? 'var(--ds-error-soft)' : 'var(--ds-input-background)',
+                      transition: 'border-color 160ms ease, background-color 160ms ease',
+                    }}
+                  >
+                    <FormControlLabel
+                      value={option.classId}
+                      disabled={answered}
+                      control={<Radio color={isCorrectOption ? 'success' : isIncorrectSelection ? 'error' : 'primary'} />}
+                      label={option.label}
+                      sx={{ m: 0, px: 1, py: 0.5, width: '100%', minHeight: 52, '& .MuiFormControlLabel-label': { lineHeight: 1.4 } }}
+                    />
+                  </Paper>
+                )
+              })}
+            </RadioGroup>
+            {answered ? (
+              <Alert severity={correct ? 'success' : 'error'} sx={{ mt: 2 }}>
+                <strong>{correct ? `Правильно: ${question.sign.nameUk}.` : `Неправильно. Правильна відповідь: ${question.sign.nameUk}.`}</strong>
+                {' '}{question.sign.description}
+              </Alert>
+            ) : (
+              <Button
+                variant="contained"
+                disabled={selectedClassId === null}
+                onClick={onConfirm}
+                sx={{ mt: 1, minHeight: 46 }}
+              >
+                Перевірити відповідь
+              </Button>
+            )}
+            {answered && (
+              <Button variant="contained" onClick={onContinue} sx={{ mt: 2, minHeight: 46 }}>
+                {questionIndex === total - 1 ? 'Показати результат' : 'Наступне запитання'}
+              </Button>
+            )}
+          </Box>
+        </Box>
       </CardContent>
     </Card>
   )
@@ -296,18 +306,24 @@ function Statistics({
 }) {
   return (
     <Card variant="outlined">
-      <CardContent sx={{ p: { xs: 3, md: 4 } }}>
-        <Typography variant="h5" sx={{ mb: 2 }}>Ваша статистика на пристрої</Typography>
+      <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 2 }}>
+          <ProductIcon name="history" color="var(--mui-palette-secondary-main)" />
+          <Box>
+            <Typography variant="h6">Попередні тренування</Typography>
+            <Typography variant="caption" color="text.secondary">Локальні дані цього пристрою</Typography>
+          </Box>
+        </Stack>
         {attempts.length === 0 ? (
-          <Typography color="text.secondary">Ще немає завершених спроб.</Typography>
+          <EmptyState icon="training" title="Ще немає завершених спроб" description="Після першого тесту тут з’явиться ваша особиста статистика." />
         ) : (
           <>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
-              <Stat label="Пройдено тестів" value={statistics.count} />
-              <Stat label="Найкращий результат" value={`${statistics.best}%`} />
-              <Stat label="Середній результат" value={`${statistics.average}%`} />
-            </Stack>
-            <Typography variant="subtitle1" sx={{ mb: 1 }}>Останні спроби</Typography>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 1.5, mb: 3 }}>
+              <MetricCard label="Пройдено тестів" value={String(statistics.count)} helper="Збережено локально" icon="training" />
+              <MetricCard label="Найкращий результат" value={`${statistics.best}%`} helper="За завершеними спробами" icon="target" accent="primary" />
+              <MetricCard label="Середній результат" value={`${statistics.average}%`} helper="За завершеними спробами" icon="chart" />
+            </Box>
+            <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 600 }}>Останні спроби</Typography>
             {attempts.slice(0, 5).map((attempt) => (
               <Stack key={attempt.id} direction="row" sx={{ py: 1, borderTop: '1px solid', borderColor: 'divider', justifyContent: 'space-between' }}>
                 <Typography color="text.secondary">{new Date(attempt.completedAt).toLocaleString('uk-UA')}</Typography>
@@ -319,13 +335,6 @@ function Statistics({
       </CardContent>
     </Card>
   )
-}
-
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return <Box sx={{ flex: 1, p: 2, borderRadius: 2, bgcolor: 'primary.50' }}>
-    <Typography variant="h4" color="primary.main" sx={{ fontWeight: 800 }}>{value}</Typography>
-    <Typography variant="body2" color="text.secondary">{label}</Typography>
-  </Box>
 }
 
 function ResultsView({
@@ -346,14 +355,12 @@ function ResultsView({
   const grade = gradeQuiz(questions, answers)
   return (
     <Stack spacing={3}>
-      <Card variant="outlined">
+      <Card variant="outlined" sx={{ background: 'var(--ds-card-gradient)' }}>
         <CardContent sx={{ textAlign: 'center', p: { xs: 3, md: 5 } }}>
           <Typography variant="overline" color="secondary.main" sx={{ fontWeight: 800 }}>РЕЗУЛЬТАТ ТЕСТУ</Typography>
-          <Typography variant="h2" color="primary.main" sx={{ my: 1 }}>{grade.correctCount}/{questions.length}</Typography>
-          <Typography variant="h5" sx={{ mb: 1 }}>{grade.percentage}% правильних відповідей</Typography>
-          <Typography color="text.secondary">
-            Правильних: {grade.correctCount} · Помилок: {grade.wrongCount}
-          </Typography>
+          <Typography variant="h2" color="secondary.main" sx={{ my: 1, fontSize: { xs: '3rem', md: '4rem' } }}>{grade.percentage}%</Typography>
+          <Typography variant="h5" sx={{ mb: 1 }}>{grade.correctCount} із {questions.length} правильних відповідей</Typography>
+          <Typography color="text.secondary">Помилок: {grade.wrongCount}</Typography>
         </CardContent>
       </Card>
       {persistenceError && <Alert severity="warning">{persistenceError} Результат цього тесту все одно доступний до завершення поточної сесії.</Alert>}

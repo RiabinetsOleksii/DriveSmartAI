@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import type { SignMetadata } from './signCatalog'
+import { ProductIcon } from './DesignSystem'
 
 interface SignImageProps {
   sign: Pick<SignMetadata, 'classId' | 'nameUk' | 'nameEn' | 'imagePath'>
@@ -22,7 +23,9 @@ export function SignImage({ sign, height, loading = 'lazy', onUnavailable }: Sig
       mx: 'auto',
       p: 1.5,
       borderRadius: 2,
-      bgcolor: 'grey.100',
+      border: '1px solid',
+      borderColor: 'divider',
+      bgcolor: 'var(--ds-input-background)',
       display: 'grid',
       placeItems: 'center',
       color: 'text.secondary',
@@ -48,8 +51,9 @@ export function SignImage({ sign, height, loading = 'lazy', onUnavailable }: Sig
         />
       ) : (
         <Stack spacing={0.5} sx={{ textAlign: 'center' }}>
+          <ProductIcon name="sign" size={28} color="var(--mui-palette-text-secondary)" />
           <Typography variant="body2">Зображення недоступне</Typography>
-          <Typography variant="caption">{sign.nameEn}</Typography>
+          <Typography variant="caption" color="text.secondary">{sign.nameEn}</Typography>
         </Stack>
       )}
     </Box>

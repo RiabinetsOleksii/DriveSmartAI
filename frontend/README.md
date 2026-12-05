@@ -82,6 +82,16 @@ Backend, додайте `http://localhost:5173` (та за потреби
 
 Перевір відповідність назв обом class mapping та поведінку каталогу/тренування командами `npm test`, `npm run build` і `npm run lint`.
 
+## UI та мобільна адаптація
+
+- Дизайн за замовчуванням: темна палітра Midnight Intelligence.
+- Доступна світла тема; вибір зберігається в `localStorage` під ключем `drivesmart-theme`.
+- Нові публічні маршрути: `/ai-lab`; захищений маршрут: `/dashboard`.
+- Головна сторінка містить явний демо-приклад класифікації, а не автоматичну детекцію знака на складній сцені.
+- `/dashboard` показує account prediction count з API та локальну навчальну статистику з поточного пристрою, не видаючи локальні дані за серверну синхронізацію.
+- `/ai-lab` не показує невідомі ML-показники як підтверджені; вони позначені як недоступні в поточних артефактах.
+- Перевірка адаптивності виконується у desktop/mobile viewport без горизонтального прокручування.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.

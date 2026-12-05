@@ -7,6 +7,7 @@ import {
   CardContent,
   CircularProgress,
   Container,
+  Divider,
   LinearProgress,
   Stack,
   Typography,
@@ -14,8 +15,9 @@ import {
 import type { PredictionResponse } from './api/prediction'
 import { predictSign } from './api/prediction'
 import { formatFileSize, validateImageFile } from './recognitionValidation'
-import { useAuth } from './AuthContext'
+import { useAuth } from './auth-context'
 import { Link as RouterLink } from 'react-router-dom'
+import { EmptyState, PageIntro, ProductIcon } from './DesignSystem'
 
 function confidencePercent(confidence: number): string {
   const percent = confidence <= 1 ? confidence * 100 : confidence
@@ -113,19 +115,25 @@ export default function RecognitionPage() {
   }
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 5, md: 9 } }}>
-      <Stack spacing={1} sx={{ mb: 4 }}>
-        <Typography variant="h2" sx={{ fontSize: { xs: '2.25rem', md: '3.25rem' } }}>
-          Розпізнавання дорожніх знаків
-        </Typography>
-        <Typography color="text.secondary" sx={{ maxWidth: 680, lineHeight: 1.7 }}>
-          Завантажте чітку фотографію одного дорожнього знака формату JPEG або PNG розміром до 5 МБ.
-        </Typography>
-      </Stack>
+    <Container maxWidth="xl" sx={{ py: { xs: 3.5, md: 6 }, px: { xs: 2, sm: 3 } }}>
+      <PageIntro
+        eyebrow="РОЗПІЗНАВАННЯ"
+        title="Аналіз дорожнього знака"
+        description="Завантажте фотографію одного знака, щоб отримати передбачення справжньої ONNX-моделі на сервері."
+      />
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1.08fr) minmax(320px, 0.92fr)' }, gap: 3, alignItems: 'start' }}>
-        <Card variant="outlined" sx={{ boxShadow: '0 12px 36px rgba(31, 41, 55, 0.06)' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.05fr) minmax(0, 0.95fr)' }, gap: { xs: 2, md: 2.5 }, alignItems: 'stretch' }}>
+        <Card variant="outlined" sx={{ minWidth: 0, background: 'var(--ds-card-gradient)' }}>
           <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 2.5 }}>
+              <Box sx={{ width: 40, height: 40, display: 'grid', placeItems: 'center', borderRadius: 2, color: 'secondary.main', bgcolor: 'var(--ds-accent-soft)' }}>
+                <ProductIcon name="upload" />
+              </Box>
+              <Box>
+                <Typography variant="h6">Вхідне зображення</Typography>
+                <Typography variant="caption" color="text.secondary">JPEG або PNG · до 5 МБ</Typography>
+              </Box>
+            </Stack>
             <Box
               role="button"
               tabIndex={loading ? -1 : 0}
@@ -139,16 +147,17 @@ export default function RecognitionPage() {
               sx={{
                 minHeight: previewUrl ? 320 : 270,
                 border: '1.5px dashed',
-                borderColor: dragActive ? 'primary.main' : 'divider',
+                borderColor: dragActive ? 'secondary.main' : 'var(--ds-border)',
                 borderRadius: 3,
-                backgroundColor: dragActive ? 'primary.50' : '#fafbfc',
+                background: dragActive ? 'var(--ds-accent-soft)' : 'var(--ds-input-background)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 overflow: 'hidden',
                 cursor: loading ? 'default' : 'pointer',
                 transition: 'border-color 180ms ease, background-color 180ms ease',
-                '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.light', outlineOffset: 3 },
+                '&:hover': { borderColor: 'secondary.main', backgroundColor: 'var(--ds-accent-soft)' },
+                '&:focus-visible': { outline: '2px solid', outlineColor: 'secondary.main', outlineOffset: 3 },
               }}
             >
               <input
@@ -162,22 +171,23 @@ export default function RecognitionPage() {
                 <Box component="img" src={previewUrl} alt={`Попередній перегляд: ${file.name}`} sx={{ width: '100%', height: 420, maxHeight: '45vh', objectFit: 'contain', p: 2 }} />
               ) : (
                 <Stack spacing={1.5} sx={{ alignItems: 'center', px: 3, textAlign: 'center' }}>
-                  <Box sx={{ width: 64, height: 64, borderRadius: '50%', display: 'grid', placeItems: 'center', backgroundColor: 'primary.50', color: 'primary.main', fontSize: 28, fontWeight: 700 }}>
-                    +
+                  <Box sx={{ width: 64, height: 64, borderRadius: '50%', display: 'grid', placeItems: 'center', backgroundColor: 'var(--ds-accent-soft)', color: 'secondary.main' }}>
+                    <ProductIcon name="upload" size={28} />
                   </Box>
                   <Typography variant="h6">Перетягніть фото сюди</Typography>
-                  <Typography color="text.secondary">або натисніть, щоб обрати з пристрою</Typography>
+                  <Typography color="text.secondary">або оберіть його з пристрою</Typography>
                   <Button
                     variant="contained"
                     onClick={(event) => {
                       event.stopPropagation()
                       inputRef.current?.click()
                     }}
-                    sx={{ mt: 1, textTransform: 'none' }}
+                    startIcon={<ProductIcon name="image" />}
+                    sx={{ mt: 1, minHeight: 44 }}
                   >
                     Обрати фотографію
                   </Button>
-                  <Typography variant="caption" color="text.secondary">JPEG або PNG · до 5 МБ</Typography>
+                  <Typography variant="caption" color="text.secondary">Файли залишаються на пристрої, доки ви не запустите розпізнавання.</Typography>
                 </Stack>
               )}
             </Box>
@@ -185,10 +195,10 @@ export default function RecognitionPage() {
             {file && (
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 2, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' } }}>
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{file.name}</Typography>
+                  <Typography sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{file.name}</Typography>
                   <Typography variant="body2" color="text.secondary">{formatFileSize(file.size)}</Typography>
                 </Box>
-                <Stack direction="row" spacing={1}>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ flexShrink: 0 }}>
                   <Button variant="outlined" onClick={() => inputRef.current?.click()} disabled={loading} sx={{ textTransform: 'none' }}>
                     Спробувати інше
                   </Button>
@@ -207,7 +217,7 @@ export default function RecognitionPage() {
               fullWidth
               onClick={recognize}
               disabled={!file || loading}
-              sx={{ mt: 3, py: 1.5, textTransform: 'none', fontSize: '1rem', fontWeight: 700 }}
+              sx={{ mt: 2.5, minHeight: 48, py: 1.25, fontSize: '0.95rem', fontWeight: 600 }}
               startIcon={loading ? <CircularProgress size={20} color="inherit" /> : undefined}
             >
               {loading ? 'Розпізнаємо знак…' : 'Розпізнати знак'}
@@ -215,63 +225,90 @@ export default function RecognitionPage() {
           </CardContent>
         </Card>
 
-        <Card variant="outlined" sx={{ minHeight: 420, boxShadow: '0 12px 36px rgba(31, 41, 55, 0.06)' }}>
-          <CardContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>
+        <Card variant="outlined" sx={{ minWidth: 0, minHeight: { md: 462 }, background: 'var(--ds-card-gradient)' }}>
+          <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 2.5 }}>
+              <Box sx={{ width: 40, height: 40, display: 'grid', placeItems: 'center', borderRadius: 2, color: 'primary.light', bgcolor: 'var(--ds-primary-soft)' }}>
+                <ProductIcon name="accuracy" />
+              </Box>
+              <Box>
+                <Typography variant="h6">Результат моделі</Typography>
+                <Typography variant="caption" color="text.secondary">Справжня відповідь Backend · ONNX Runtime</Typography>
+              </Box>
+            </Stack>
+            <Divider sx={{ mb: 2.5 }} />
             {!result && !loading && (
-              <Stack spacing={2} sx={{ minHeight: 350, alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                <Box sx={{ width: 70, height: 70, borderRadius: 3, backgroundColor: 'secondary.main', opacity: 0.1 }} />
-                <Typography variant="h6">Результат з’явиться тут</Typography>
-                <Typography color="text.secondary" sx={{ maxWidth: 330 }}>
-                  Завантажте фото та натисніть «Розпізнати знак».
-                </Typography>
-              </Stack>
+              <Box sx={{ minHeight: 330, display: 'grid', alignItems: 'center' }}>
+                <EmptyState
+                  icon="target"
+                  title="Очікуємо на зображення"
+                  description="Після завантаження фото та запуску аналізу тут з’являться клас, впевненість і альтернативні передбачення."
+                />
+              </Box>
             )}
 
             {loading && (
-              <Stack spacing={2} sx={{ minHeight: 350, alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                <CircularProgress size={52} />
+              <Stack spacing={2} sx={{ minHeight: 330, alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+                <CircularProgress size={48} color="secondary" />
                 <Typography variant="h6">Аналізуємо зображення</Typography>
-                <Typography color="text.secondary">Це може зайняти кілька секунд</Typography>
+                <Typography color="text.secondary">Очікуємо відповідь ONNX-моделі</Typography>
               </Stack>
             )}
 
             {result && !loading && (
-              <Stack spacing={3}>
+              <Stack spacing={2.5}>
                 {user && result.historySaved && (
-                  <Alert severity="success">Результат збережено в вашій історії.</Alert>
+                  <Alert severity="success">Результат збережено у вашій історії.</Alert>
                 )}
                 {user && !result.historySaved && (
                   <Alert severity="warning">{result.historySaveError ?? 'Результат не вдалося зберегти в історії.'}</Alert>
                 )}
                 {!user && (
                   <Alert severity="info">
-                    Бажаєте зберігати розпізнавання? <RouterLink to="/register" style={{ fontWeight: 700 }}>Зареєструйтеся</RouterLink> або <RouterLink to="/login" style={{ fontWeight: 700 }}>увійдіть</RouterLink>.
+                    Щоб зберігати результати в історії, <RouterLink to="/register">створіть акаунт</RouterLink> або <RouterLink to="/login">увійдіть</RouterLink>.
                   </Alert>
                 )}
                 <Box>
-                  <Typography variant="overline" color="secondary.main" sx={{ fontWeight: 800, letterSpacing: 1.5 }}>
-                    Основний результат
-                  </Typography>
-                  <Typography variant="h4" sx={{ mt: 1, mb: 1, fontSize: { xs: '1.65rem', md: '2rem' } }}>
-                    {result.label}
-                  </Typography>
-                  <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
-                    <Typography variant="h5" color="primary.main" sx={{ fontWeight: 800 }}>
+                  <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', rowGap: 1 }}>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography variant="overline" color="secondary.main" sx={{ letterSpacing: '0.12em' }}>ОСНОВНИЙ ПРОГНОЗ</Typography>
+                      <Typography variant="h4" sx={{ mt: 0.5, fontSize: { xs: '1.4rem', sm: '1.75rem' }, overflowWrap: 'anywhere' }}>
+                        {result.label}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>Клас GTSRB {result.classId}</Typography>
+                    </Box>
+                    <Typography variant="h4" color="secondary.main" sx={{ fontSize: { xs: '1.5rem', sm: '1.8rem' }, flexShrink: 0 }}>
                       {confidencePercent(result.confidence)}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">ID класу: {result.classId}</Typography>
                   </Stack>
+                  <LinearProgress
+                    variant="determinate"
+                    value={Math.min(100, Math.max(0, result.confidence <= 1 ? result.confidence * 100 : result.confidence))}
+                    aria-label={`Впевненість моделі: ${confidencePercent(result.confidence)}`}
+                    color="secondary"
+                    sx={{ mt: 1.5, height: 9, borderRadius: 8 }}
+                  />
+                  <Button
+                    component={RouterLink}
+                    to={`/catalog/${result.classId}`}
+                    size="small"
+                    variant="outlined"
+                    startIcon={<ProductIcon name="book" size={17} />}
+                    sx={{ mt: 1.5 }}
+                  >
+                    Відкрити знак у каталозі
+                  </Button>
                 </Box>
 
                 <Box>
-                  <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 800 }}>Top-3 predictions</Typography>
-                  <Stack spacing={2}>
-                    {result.topPredictions.map((item, index) => {
+                  <Typography variant="subtitle1" sx={{ mb: 1.5, fontWeight: 600 }}>Альтернативні передбачення</Typography>
+                  <Stack spacing={1.5}>
+                    {result.topPredictions.filter((item) => item.classId !== result.classId).map((item, index) => {
                       const percent = item.confidence <= 1 ? item.confidence * 100 : item.confidence
                       return (
                         <Box key={`${item.classId}-${index}`}>
                           <Stack direction="row" spacing={1} sx={{ mb: 0.75, justifyContent: 'space-between', alignItems: 'baseline' }}>
-                            <Typography sx={{ fontWeight: index === 0 ? 800 : 600 }}>{item.label}</Typography>
+                            <Typography sx={{ minWidth: 0, fontWeight: 500, overflowWrap: 'anywhere' }}>{item.label}</Typography>
                             <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap', ml: 1 }}>
                               {confidencePercent(item.confidence)}
                             </Typography>
@@ -280,7 +317,8 @@ export default function RecognitionPage() {
                             variant="determinate"
                             value={Math.min(100, Math.max(0, percent))}
                             aria-label={`${item.label}: ${confidencePercent(item.confidence)}`}
-                            sx={{ height: 8, borderRadius: 4, backgroundColor: 'grey.200', '& .MuiLinearProgress-bar': { borderRadius: 4 } }}
+                            color="primary"
+                            sx={{ height: 7, borderRadius: 4, backgroundColor: 'var(--ds-progress-track)', '& .MuiLinearProgress-bar': { borderRadius: 4 } }}
                           />
                         </Box>
                       )
@@ -288,8 +326,8 @@ export default function RecognitionPage() {
                   </Stack>
                 </Box>
 
-                <Alert severity="info" sx={{ backgroundColor: 'grey.50' }}>
-                  Модель класифікує один дорожній знак на зображенні. Результат може бути неточним для складних фотографій
+                <Alert severity="info">
+                  Модель класифікує один дорожній знак. На складних або нечітких фотографіях прогноз може бути неточним.
                 </Alert>
               </Stack>
             )}
