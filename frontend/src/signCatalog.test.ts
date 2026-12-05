@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { filterSigns, signCatalog, validateSignCatalog } from './signCatalog.ts'
@@ -23,6 +23,38 @@ test('matches all English labels and IDs in both established mappings', () => {
       Object.entries(mapping),
     )
   }
+})
+
+test('maps each class to its exported training image and records its source', () => {
+  const signsDirectory = join(process.cwd(), 'public', 'signs')
+  const imageFiles = readdirSync(signsDirectory).filter((file) => file.endsWith('.png'))
+  assert.equal(imageFiles.length, 43)
+
+  const manifest = JSON.parse(readFileSync(join(signsDirectory, 'source-manifest.json'), 'utf8')) as {
+    license: string
+    split: string
+    images: Array<{ classId: number; sourceFile: string; outputFile: string }>
+  }
+  assert.match(manifest.license, /CC BY 4\.0/)
+  assert.match(manifest.split, /Training only/)
+  assert.equal(manifest.images.length, signCatalog.length)
+
+  signCatalog.forEach((sign, index) => {
+    const expectedPath = `/signs/${String(sign.classId).padStart(2, '0')}.png`
+    assert.equal(sign.imagePath, expectedPath)
+    assert.ok(existsSync(join(signsDirectory, expectedPath.slice('/signs/'.length))))
+
+    const manifestEntry = manifest.images[index]
+    assert.equal(manifestEntry.classId, sign.classId)
+    assert.equal(manifestEntry.outputFile, `${String(sign.classId).padStart(2, '0')}.png`)
+    assert.match(manifestEntry.sourceFile, new RegExp(`Training/${String(sign.classId).padStart(5, '0')}/`))
+    assert.doesNotMatch(manifestEntry.sourceFile, /Final_Test/i)
+
+    const imageBytes = readFileSync(join(signsDirectory, manifestEntry.outputFile))
+    assert.equal(imageBytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+    assert.ok(imageBytes.readUInt32BE(16) <= 256)
+    assert.ok(imageBytes.readUInt32BE(20) <= 256)
+  })
 })
 
 test('searches Ukrainian and English names and filters by category', () => {

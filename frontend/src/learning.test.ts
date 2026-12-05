@@ -24,14 +24,16 @@ class MemoryStorage {
   }
 }
 
-test('generates unique questions with four options and exactly one correct answer', () => {
+test('generates unique image-matched questions with four options and one correct answer', () => {
   const questions = createQuizQuestions(20, () => 0.37)
   assert.equal(questions.length, 20)
   assert.equal(new Set(questions.map(({ sign }) => sign.classId)).size, 20)
   for (const question of questions) {
     assert.equal(question.options.length, 4)
+    assert.equal(new Set(question.options.map(({ classId }) => classId)).size, 4)
     assert.equal(question.options.filter(({ isCorrect }) => isCorrect).length, 1)
     assert.equal(question.options.find(({ isCorrect }) => isCorrect)?.classId, question.sign.classId)
+    assert.equal(question.sign.imagePath, `/signs/${String(question.sign.classId).padStart(2, '0')}.png`)
   }
 })
 
@@ -41,6 +43,16 @@ test('can include a requested catalog class without repeating it', () => {
   assert.equal(questions[0].options.filter(({ isCorrect }) => isCorrect).length, 1)
   assert.throws(() => createQuizQuestions(44), /від 1 до 43/)
   assert.throws(() => createQuizQuestions(5, Math.random, 100), /відсутній у каталозі/)
+})
+
+test('preserves the text-question fallback when a class image is unavailable', () => {
+  const signsWithoutOneImage = signCatalog.map((sign) => (
+    sign.classId === 14 ? { ...sign, imagePath: null } : sign
+  ))
+  const questions = createQuizQuestions(5, () => 0.5, 14, signsWithoutOneImage)
+  assert.equal(questions[0].sign.nameEn, 'Stop')
+  assert.equal(questions[0].sign.imagePath, null)
+  assert.equal(questions[0].options.filter(({ isCorrect }) => isCorrect).length, 1)
 })
 
 test('grades actual selected answers and rejects incomplete attempts', () => {

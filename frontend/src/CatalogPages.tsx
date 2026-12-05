@@ -11,6 +11,7 @@ import {
   Container,
   FormControl,
   InputLabel,
+  Link as MuiLink,
   MenuItem,
   Select,
   Stack,
@@ -18,6 +19,7 @@ import {
   Typography,
 } from '@mui/material'
 import { CATALOG_ROUTE, TRAINING_ROUTE } from './featureRoutes'
+import { SignImage } from './SignImage'
 import { filterSigns, signCatalog, signCategories, type SignCategory } from './signCatalog'
 
 export function CatalogPage() {
@@ -89,13 +91,8 @@ export function CatalogPage() {
               '&:hover': { transform: 'translateY(-3px)', boxShadow: '0 14px 34px rgba(31, 41, 55, 0.12)' },
             }}>
               <CardActionArea component={Link} to={`${CATALOG_ROUTE}/${sign.classId}`} sx={{ height: '100%' }}>
-                <Box sx={{
-                  mx: 2, mt: 2, height: 128, borderRadius: 2, bgcolor: 'grey.100',
-                  display: 'grid', placeItems: 'center', color: 'text.secondary',
-                }}>
-                  {sign.imagePath
-                    ? <Box component="img" src={sign.imagePath} alt={sign.nameUk} sx={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
-                    : <Typography variant="body2">Зображення недоступне</Typography>}
+                <Box sx={{ mx: 2, mt: 2 }}>
+                  <SignImage sign={sign} height={128} />
                 </Box>
                 <CardContent>
                   <Stack direction="row" spacing={1} sx={{ mb: 1, justifyContent: 'space-between', alignItems: 'center' }}>
@@ -112,7 +109,15 @@ export function CatalogPage() {
         </Box>
       )}
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 3 }}>
-        Перевірені зображення знаків наразі не додані; картки показують нейтральний placeholder.
+        GTSRB: Stallkamp et al. (IJCNN 2011); запис Zenodo 13741936, N. Mehran et al.,{' '}
+        <MuiLink href="https://doi.org/10.5281/zenodo.13741936" target="_blank" rel="noreferrer">
+          джерело
+        </MuiLink>
+        , ліцензія{' '}
+        <MuiLink href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+          CC BY 4.0
+        </MuiLink>
+        . Матеріали конвертовано в PNG без зміни пропорцій.
       </Typography>
     </Container>
   )
@@ -137,13 +142,8 @@ export function SignDetailPage() {
     <Container maxWidth="md" sx={{ py: { xs: 4, md: 7 } }}>
       <Button onClick={() => navigate(CATALOG_ROUTE)} sx={{ mb: 3 }}>← Повернутися до каталогу</Button>
       <Card variant="outlined" sx={{ overflow: 'hidden', boxShadow: '0 12px 40px rgba(31, 41, 55, 0.08)' }}>
-        <Box sx={{
-          minHeight: { xs: 180, md: 260 }, bgcolor: 'grey.100', display: 'grid', placeItems: 'center',
-          color: 'text.secondary',
-        }}>
-          {sign.imagePath
-            ? <Box component="img" src={sign.imagePath} alt={sign.nameUk} sx={{ maxHeight: 240, maxWidth: '90%', objectFit: 'contain' }} />
-            : <Typography>Перевірене зображення для цього класу відсутнє</Typography>}
+        <Box sx={{ px: { xs: 2, md: 4 }, pt: { xs: 2, md: 4 } }}>
+          <SignImage sign={sign} height={280} loading="eager" />
         </Box>
         <CardContent sx={{ p: { xs: 3, md: 5 } }}>
           <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap' }}>

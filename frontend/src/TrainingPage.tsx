@@ -17,6 +17,7 @@ import {
   Typography,
 } from '@mui/material'
 import { CATALOG_ROUTE } from './featureRoutes'
+import { SignImage } from './SignImage'
 import {
   createQuizQuestions,
   gradeQuiz,
@@ -212,7 +213,16 @@ function QuizCard({
           <Chip label={`Клас ${question.sign.classId}`} size="small" />
         </Stack>
         <LinearProgress variant="determinate" value={((questionIndex + 1) / total) * 100} sx={{ mb: 3, height: 8, borderRadius: 4 }} />
-        <Typography variant="h5" sx={{ mb: 1 }}>Що означає клас знака «{question.sign.nameEn}»?</Typography>
+        <Typography variant="h5" sx={{ mb: 1 }}>
+          {question.sign.imagePath
+            ? 'Що означає цей дорожній знак?'
+            : `Що означає знак «${question.sign.nameEn}»?`}
+        </Typography>
+        {question.sign.imagePath && (
+          <Box sx={{ maxWidth: 360, mx: 'auto', mb: 3 }}>
+            <SignImage sign={question.sign} height={260} loading="eager" />
+          </Box>
+        )}
         <Typography color="text.secondary" sx={{ mb: 3 }}>
           Оберіть один варіант відповіді.
         </Typography>
@@ -247,7 +257,7 @@ function QuizCard({
         </RadioGroup>
         {answered ? (
           <Alert severity={correct ? 'success' : 'error'} sx={{ mt: 2 }}>
-            <strong>{correct ? 'Правильно.' : `Неправильно. Правильна відповідь: ${question.sign.nameUk}.`}</strong>
+            <strong>{correct ? `Правильно: ${question.sign.nameUk}.` : `Неправильно. Правильна відповідь: ${question.sign.nameUk}.`}</strong>
             {' '}{question.sign.description}
           </Alert>
         ) : (
@@ -342,7 +352,10 @@ function ResultsView({
       {persistenceError && <Alert severity="warning">{persistenceError} Результат цього тесту все одно доступний до завершення поточної сесії.</Alert>}
       <Card variant="outlined">
         <CardContent sx={{ p: { xs: 2, md: 4 } }}>
-          <Typography variant="h5" sx={{ mb: 2 }}>Розбір відповідей</Typography>
+          <Typography variant="h5" sx={{ mb: 2 }}>Розбір відповідей і помилок</Typography>
+          {grade.wrongCount === 0 && (
+            <Alert severity="success" sx={{ mb: 2 }}>Помилок немає — усі відповіді правильні.</Alert>
+          )}
           <Stack spacing={1.5}>
             {questions.map((question, index) => {
               const selectedId = answers[index]
@@ -350,13 +363,26 @@ function ResultsView({
               const correct = question.sign.classId === selectedId
               return (
                 <Paper key={question.sign.classId} variant="outlined" sx={{ p: 2 }}>
-                  <Typography sx={{ fontWeight: 700 }}>{index + 1}. {question.sign.nameUk}</Typography>
-                  <Typography color={correct ? 'success.main' : 'error.main'}>
-                    Ваша відповідь: {selectedSign?.nameUk ?? 'Немає відповіді'}
-                  </Typography>
-                  <Typography color="text.secondary">
-                    Правильна відповідь: {question.sign.nameUk}. {!correct && question.sign.description}
-                  </Typography>
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' } }}>
+                    {question.sign.imagePath && (
+                      <Box sx={{ width: { xs: '100%', sm: 132 }, flexShrink: 0 }}>
+                        <SignImage sign={question.sign} height={112} />
+                      </Box>
+                    )}
+                    <Box>
+                      <Typography sx={{ fontWeight: 700, mb: 0.5 }}>
+                        {index + 1}. {question.sign.nameUk}
+                      </Typography>
+                      <Typography color={correct ? 'success.main' : 'error.main'}>
+                        {correct ? 'Правильно' : 'Помилка'} · Ваша відповідь: {selectedSign?.nameUk ?? 'Немає відповіді'}
+                      </Typography>
+                      {!correct && (
+                        <Typography color="text.secondary">
+                          Правильна відповідь: {question.sign.nameUk}. {question.sign.description}
+                        </Typography>
+                      )}
+                    </Box>
+                  </Stack>
                 </Paper>
               )
             })}
