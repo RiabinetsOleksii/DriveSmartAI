@@ -43,6 +43,8 @@ ENV/
 # Datasets and generated ML artifacts
 datasets/*
 !datasets/.gitkeep
+frontend/public/signs/*.png
+frontend/public/signs/source-manifest.json
 data/
 artifacts/
 checkpoints/

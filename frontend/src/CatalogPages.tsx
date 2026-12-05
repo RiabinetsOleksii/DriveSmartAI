@@ -92,7 +92,7 @@ export function CatalogPage() {
             }}>
               <CardActionArea component={Link} to={`${CATALOG_ROUTE}/${sign.classId}`} sx={{ height: '100%' }}>
                 <Box sx={{ mx: 2, mt: 2 }}>
-                  <SignImage sign={sign} height={128} />
+                  <SignImage sign={sign} height={148} />
                 </Box>
                 <CardContent>
                   <Stack direction="row" spacing={1} sx={{ mb: 1, justifyContent: 'space-between', alignItems: 'center' }}>
@@ -109,15 +109,15 @@ export function CatalogPage() {
         </Box>
       )}
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 3 }}>
-        GTSRB: Stallkamp et al. (IJCNN 2011); запис Zenodo 13741936, N. Mehran et al.,{' '}
+        GTSRB: Stallkamp et al. (IJCNN 2011); офіційний{' '}
+        <MuiLink href="https://sid.erda.dk/public/archives/daaeac0d7ce1152aea9b61d9f1e19370/published-archive.html" target="_blank" rel="noreferrer">
+          архів
+        </MuiLink>
+        {' '}та{' '}
         <MuiLink href="https://doi.org/10.5281/zenodo.13741936" target="_blank" rel="noreferrer">
-          джерело
+          запис Zenodo
         </MuiLink>
-        , ліцензія{' '}
-        <MuiLink href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
-          CC BY 4.0
-        </MuiLink>
-        . Матеріали конвертовано в PNG без зміни пропорцій.
+        . Право повторно поширювати фотографії окремо не підтверджене; якщо локальних файлів немає, показується нейтральна заглушка.
       </Typography>
     </Container>
   )
@@ -143,7 +143,7 @@ export function SignDetailPage() {
       <Button onClick={() => navigate(CATALOG_ROUTE)} sx={{ mb: 3 }}>← Повернутися до каталогу</Button>
       <Card variant="outlined" sx={{ overflow: 'hidden', boxShadow: '0 12px 40px rgba(31, 41, 55, 0.08)' }}>
         <Box sx={{ px: { xs: 2, md: 4 }, pt: { xs: 2, md: 4 } }}>
-          <SignImage sign={sign} height={280} loading="eager" />
+          <SignImage sign={sign} height={320} loading="eager" />
         </Box>
         <CardContent sx={{ p: { xs: 3, md: 5 } }}>
           <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap' }}>

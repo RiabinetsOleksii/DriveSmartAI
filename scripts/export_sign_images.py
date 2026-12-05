@@ -12,6 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATASET_ROOT = ROOT / "datasets" / "gtsrb" / "gtsrb" / "GTSRB" / "Training"
 DEFAULT_OUTPUT_DIR = ROOT / "frontend" / "public" / "signs"
 SOURCE_URL = "https://doi.org/10.5281/zenodo.13741936"
+OFFICIAL_ARCHIVE_URL = (
+    "https://sid.erda.dk/public/archives/"
+    "daaeac0d7ce1152aea9b61d9f1e19370/published-archive.html"
+)
 MAX_IMAGE_DIMENSION = 256
 MIN_ROI_FRACTION = 0.30
 
@@ -149,8 +153,14 @@ def main() -> None:
     manifest = {
         "dataset": "German Traffic Sign Recognition Benchmark (GTSRB)",
         "source": SOURCE_URL,
-        "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
-        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "officialArchive": OFFICIAL_ARCHIVE_URL,
+        "sourceRecordLicense": "CC BY 4.0 (Zenodo record metadata)",
+        "imageRedistributionRights": "unverified",
+        "redistributionNotice": (
+            "The Zenodo record license does not establish rights to the original "
+            "GTSRB photographs. Keep exports local unless redistribution rights "
+            "are separately confirmed."
+        ),
         "originalDatasetCitation": (
             "J. Stallkamp, M. Schlipsing, J. Salmen, and C. Igel. "
             "The German Traffic Sign Recognition Benchmark: A multi-class "

@@ -6,23 +6,25 @@ interface SignImageProps {
   sign: Pick<SignMetadata, 'classId' | 'nameUk' | 'nameEn' | 'imagePath'>
   height: number
   loading?: 'eager' | 'lazy'
+  onUnavailable?: () => void
 }
 
-export function SignImage({ sign, height, loading = 'lazy' }: SignImageProps) {
+export function SignImage({ sign, height, loading = 'lazy', onUnavailable }: SignImageProps) {
   const [unavailablePath, setUnavailablePath] = useState<string | null>(null)
   const imagePath = sign.imagePath
 
   return (
     <Box sx={{
       width: '100%',
+      maxWidth: height,
       height,
-      minHeight: height,
-      p: 1,
+      boxSizing: 'border-box',
+      mx: 'auto',
+      p: 1.5,
       borderRadius: 2,
       bgcolor: 'grey.100',
       display: 'grid',
       placeItems: 'center',
-      overflow: 'hidden',
       color: 'text.secondary',
     }}>
       {imagePath && imagePath !== unavailablePath ? (
@@ -32,8 +34,17 @@ export function SignImage({ sign, height, loading = 'lazy' }: SignImageProps) {
           alt={`Дорожній знак класу ${sign.classId}: ${sign.nameUk}`}
           loading={loading}
           decoding="async"
-          onError={() => setUnavailablePath(imagePath)}
-          sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
+          onError={() => {
+            setUnavailablePath(imagePath)
+            onUnavailable?.()
+          }}
+          sx={{
+            display: 'block',
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            objectPosition: 'center',
+          }}
         />
       ) : (
         <Stack spacing={0.5} sx={{ textAlign: 'center' }}>

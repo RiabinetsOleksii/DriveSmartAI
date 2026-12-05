@@ -204,6 +204,8 @@ function QuizCard({
   const answered = savedAnswer !== undefined
   const selection = answered ? savedAnswer : selectedClassId
   const correct = selection === question.sign.classId
+  const [unavailableImagePath, setUnavailableImagePath] = useState<string | null>(null)
+  const imageUnavailable = !question.sign.imagePath || unavailableImagePath === question.sign.imagePath
 
   return (
     <Card variant="outlined">
@@ -214,13 +216,18 @@ function QuizCard({
         </Stack>
         <LinearProgress variant="determinate" value={((questionIndex + 1) / total) * 100} sx={{ mb: 3, height: 8, borderRadius: 4 }} />
         <Typography variant="h5" sx={{ mb: 1 }}>
-          {question.sign.imagePath
+          {!imageUnavailable
             ? 'Що означає цей дорожній знак?'
-            : `Що означає знак «${question.sign.nameEn}»?`}
+            : `Що означає знак «${question.sign.nameUk}»?`}
         </Typography>
-        {question.sign.imagePath && (
+        {!imageUnavailable && (
           <Box sx={{ maxWidth: 360, mx: 'auto', mb: 3 }}>
-            <SignImage sign={question.sign} height={260} loading="eager" />
+            <SignImage
+              sign={question.sign}
+              height={300}
+              loading="eager"
+              onUnavailable={() => setUnavailableImagePath(question.sign.imagePath)}
+            />
           </Box>
         )}
         <Typography color="text.secondary" sx={{ mb: 3 }}>
@@ -366,7 +373,7 @@ function ResultsView({
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' } }}>
                     {question.sign.imagePath && (
                       <Box sx={{ width: { xs: '100%', sm: 132 }, flexShrink: 0 }}>
-                        <SignImage sign={question.sign} height={112} />
+                        <SignImage sign={question.sign} height={120} />
                       </Box>
                     )}
                     <Box>
